@@ -1,6 +1,7 @@
 import { createProvider, type Api, type Model, type Provider, type SimpleStreamOptions, type StreamFunction } from "@earendil-works/pi-ai";
 
 import { CLAUDE_CODE_API, CLAUDE_CODE_PROVIDER } from "./constants.ts";
+import { CLAUDE_CODE_MODEL_ALIASES } from "../../core/contracts/claude-code.ts";
 
 const SHARED_MODEL_FIELDS = {
 	api: CLAUDE_CODE_API,
@@ -17,20 +18,18 @@ const SHARED_MODEL_FIELDS = {
 	maxTokens: 128_000,
 } satisfies Omit<Model<Api>, "id" | "name">;
 
-export const CLAUDE_CODE_MODELS: readonly Model<Api>[] = [
-	{ ...SHARED_MODEL_FIELDS, id: "opus", name: "Claude Opus" },
-	{ ...SHARED_MODEL_FIELDS, id: "sonnet", name: "Claude Sonnet" },
-	{ ...SHARED_MODEL_FIELDS, id: "haiku", name: "Claude Haiku" },
-	{ ...SHARED_MODEL_FIELDS, id: "fable", name: "Claude Fable" },
-	// Exact model IDs, for when you want a specific version instead of the
-	// newest model behind an alias.
-	{ ...SHARED_MODEL_FIELDS, id: "claude-fable-5-1", name: "Claude Fable 5.1" },
-	{ ...SHARED_MODEL_FIELDS, id: "claude-opus-5-5", name: "Claude Opus 5.5" },
-	{ ...SHARED_MODEL_FIELDS, id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5" },
-	{ ...SHARED_MODEL_FIELDS, id: "claude-haiku-5-5", name: "Claude Haiku 5.5" },
-	{ ...SHARED_MODEL_FIELDS, id: "claude-opus-4-8", name: "Claude Opus 4.8" },
-	{ ...SHARED_MODEL_FIELDS, id: "claude-opus-4-6", name: "Claude Opus 4.6" },
-];
+// Fork: exact model IDs, for when you want a specific version instead of
+// the newest model behind an alias.
+const CLAUDE_CODE_EXACT_MODELS = [
+	{ id: "claude-fable-5-1", name: "Claude Fable 5.1" },
+	{ id: "claude-opus-5-5", name: "Claude Opus 5.5" },
+	{ id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5" },
+	{ id: "claude-haiku-5-5", name: "Claude Haiku 5.5" },
+	{ id: "claude-opus-4-8", name: "Claude Opus 4.8" },
+	{ id: "claude-opus-4-6", name: "Claude Opus 4.6" },
+] as const;
+
+export const CLAUDE_CODE_MODELS: readonly Model<Api>[] = [...CLAUDE_CODE_MODEL_ALIASES, ...CLAUDE_CODE_EXACT_MODELS].map(alias => ({ ...SHARED_MODEL_FIELDS, ...alias }));
 
 export function createClaudeCodeProvider(streamSimple: StreamFunction<Api, SimpleStreamOptions>): Provider {
 	return createProvider({
